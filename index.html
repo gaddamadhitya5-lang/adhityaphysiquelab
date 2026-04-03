@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Adhitya Physique Tracker</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f0f0f;
+      color: white;
+      text-align: center;
+    }
+    input, button {
+      margin: 5px;
+      padding: 8px;
+    }
+    select {
+      padding: 8px;
+    }
+    .card {
+      border: 1px solid #444;
+      margin: 10px;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Adhitya Physique Tracker</h1>
+
+<h2>Workout Tracker</h2>
+
+<select id="exercise">
+  <option>Bench Press</option>
+  <option>Lat Pulldown</option>
+  <option>Barbell Row</option>
+  <option>Shoulder Press</option>
+  <option>Bicep Curl</option>
+  <option>Tricep Pushdown</option>
+  <option>Squats</option>
+  <option>Deadlift</option>
+</select>
+
+<input id="weight" placeholder="Weight (kg)">
+<input id="reps" placeholder="Reps">
+
+<button onclick="addWorkout()">Add</button>
+
+<div id="history"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("workoutData")) || {};
+
+function addWorkout() {
+  let exercise = document.getElementById("exercise").value;
+  let weight = document.getElementById("weight").value;
+  let reps = document.getElementById("reps").value;
+
+  if (!data[exercise]) data[exercise] = [];
+
+  let last = data[exercise][data[exercise].length - 1];
+  let progress = "";
+
+  if (last) {
+    if (weight > last.weight || reps > last.reps) {
+      progress = " 🔥 Progress";
+    }
+  }
+
+  data[exercise].push({ weight, reps });
+
+  localStorage.setItem("workoutData", JSON.stringify(data));
+
+  display();
+}
+
+function display() {
+  let container = document.getElementById("history");
+  container.innerHTML = "";
+
+  for (let ex in data) {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = "<h3>" + ex + "</h3>";
+
+    data[ex].forEach((set, index) => {
+      div.innerHTML += `
+        <p>Set ${index + 1}: ${set.weight}kg × ${set.reps}</p>
+      `;
+    });
+
+    container.appendChild(div);
+  }
+}
+
+display();
+</script>
+
+</body>
+</html>
